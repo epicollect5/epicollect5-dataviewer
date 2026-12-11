@@ -284,7 +284,7 @@ class ModalUploadEntries extends React.Component {
     render () {
         console.log('rendering upload entries modal');
 
-        const { showModalUploadEntries, projectSlug, reverseEntries, projectMapping, activeMapping, hierarchyNavigator } = this.props;
+        const { showModalUploadEntries, projectSlug, reverseEntries, activeMapping, hierarchyNavigator } = this.props;
 
         const currentFormRef = hierarchyNavigator[hierarchyNavigator.length - 1].formRef;
 
@@ -388,7 +388,7 @@ class ModalUploadEntries extends React.Component {
             return null;
         }
 
-        const mapping = projectMapping[activeMapping.map_index].forms[currentFormRef];
+        const mapping = activeMapping.forms[currentFormRef];
         const responses = this.state.responses;
         const failedResponses = this.state.failedResponses;
         const showPagination = this.clonedReverseEntries.length === 0 && (responses.length / 2) > PARAMETERS.TABLE_UPLOAD_PER_PAGE;

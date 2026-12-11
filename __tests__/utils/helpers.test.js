@@ -42,6 +42,18 @@ describe('helpers utils test', () => {
         });
     });
 
+    it('should return the default mapping from a gapped mapping array', () => {
+        //the server sends meta.project_mapping as a compact array ordered by map_index:
+        //map_index 2 sits at list position 1. Before the change, gapped mappings
+        //arrived as an object keyed by map_index: { "0": {...}, "2": {...} }
+        const mappings = [
+            { name: 'EC5_AUTO', forms: {}, map_index: 0, is_default: true },
+            { name: 'GIS', forms: {}, map_index: 2, is_default: false }
+        ];
+
+        expect(helpers.getDefaultMapping(mappings)).toEqual(mappings[0]);
+    });
+
     it('should return the next form', () => {
 
         const forms = JSON.parse('[{"ref":"584ccf290bd547e38b4ccf7e27d03c77_5784e68dcf6f5","name":"Class","slug":"class","type":"hierarchy","inputs":[]},{"ref":"584ccf290bd547e38b4ccf7e27d03c77_5784e69e88f5e","name":"Pupil","slug":"pupil","type":"hierarchy","inputs":[]},{"ref":"584ccf290bd547e38b4ccf7e27d03c77_584f0da7b0fea","name":"Test","slug":"test","type":"hierarchy","inputs":[]}]');

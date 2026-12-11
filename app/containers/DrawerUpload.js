@@ -206,7 +206,7 @@ class DrawerUpload extends React.Component {
                 // worker: true,
                 complete: () => {
                     const {
-                        hierarchyNavigator, projectMapping, projectExtra, activeMapping, projectStats, currentBranchRef, currentBranchOwnerUuid, projectSlug, projectDefinition
+                        hierarchyNavigator, projectExtra, activeMapping, projectStats, currentBranchRef, currentBranchOwnerUuid, projectSlug, projectDefinition
                     } = this.props;
                     const mapIndex = activeMapping.map_index;
                     const currentFormRef = hierarchyNavigator[hierarchyNavigator.length - 1].formRef;
@@ -216,12 +216,12 @@ class DrawerUpload extends React.Component {
                     const forms = projectDefinition.project.forms;
                     const formIndex = helpers.getFormIndexFromRef(forms, currentFormRef);
                     let inputs = projectDefinition.project.forms[formIndex].inputs;
-                    let currentFormMapping = projectMapping[mapIndex].forms[currentFormRef];
+                    let currentFormMapping = activeMapping.forms[currentFormRef];
 
                     //are we uploading branch entries?
                     if (currentBranchRef !== null) {
                         //ok, override mapping and inputs with branch inputs and mapping
-                        currentFormMapping = projectMapping[mapIndex].forms[currentFormRef][currentBranchRef].branch;
+                        currentFormMapping = activeMapping.forms[currentFormRef][currentBranchRef].branch;
                         currentBranchIndex = helpers.getBranchInputIndexFromRef(inputs, currentBranchRef);
                         inputs = projectDefinition.project.forms[formIndex].inputs[currentBranchIndex].branch;
                     }

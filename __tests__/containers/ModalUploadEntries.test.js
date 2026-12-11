@@ -8,9 +8,19 @@ import promiseMiddleware from 'redux-promise-middleware';
 import axios from 'axios';
 import reducers from 'reducers';
 import ModalUploadEntries from 'containers/ModalUploadEntries';
+import TableUploadWrapper from 'components/TableUploadWrapper';
 import PARAMETERS from 'config/parameters';
 
 const FORM_REF = 'form-1';
+
+//the server sends meta.project_mapping as a compact array ordered by map_index:
+//map_index 2 is at list position 1, so the list position is not the map_index.
+//Before the change, gapped mappings arrived as an object keyed by map_index:
+//{ "0": {...}, "2": {...} }
+const PROJECT_MAPPING = [
+    { name: 'EC5_AUTO', forms: { [FORM_REF]: {} }, map_index: 0, is_default: true },
+    { name: 'GIS', forms: { [FORM_REF]: {} }, map_index: 2, is_default: false }
+];
 
 //the promise library used by the requests util keeps a private reference to the
 //real setTimeout, so the fake timers do not flush it: a real wait is needed
@@ -38,7 +48,7 @@ const settleOnce = () => {
 
 //the modal reads the project mapping of the current form, the hierarchy
 //navigator and the entries to upload from the store
-const getWrapper = (reverseEntries) => {
+const getWrapper = (reverseEntries, options = {}) => {
     const store = createStore(reducers, {
         projectReducer: {
             projectDefinition: {
@@ -48,7 +58,7 @@ const getWrapper = (reverseEntries) => {
                 }
             },
             projectExtra: {},
-            projectMapping: [{ forms: { [FORM_REF]: {} } }]
+            projectMapping: options.projectMapping || PROJECT_MAPPING
         },
         navigationReducer: {
             hierarchyNavigator: [{
@@ -76,7 +86,7 @@ const getWrapper = (reverseEntries) => {
             filterByFailed: false
         },
         drawerReducer: {
-            activeMapping: { map_index: 0 }
+            activeMapping: options.activeMapping || PROJECT_MAPPING[0]
         }
     }, applyMiddleware(promiseMiddleware(), thunk));
 
@@ -96,6 +106,16 @@ describe('(Container) ModalUploadEntries', () => {
 
     afterEach(() => {
         jest.useRealTimers();
+    });
+
+    it('should pick the mapping by map_index, not by list position', () => {
+        //activeMapping is map_index 2, which sits at list position 1:
+        //projectMapping[2] is undefined on the compact array
+        const wrapper = getWrapper([{ an: 'entry' }], { activeMapping: PROJECT_MAPPING[1] });
+        wrapper.setState({ responses: [{}, {}] });
+        wrapper.update();
+
+        expect(wrapper.find(TableUploadWrapper).prop('mapping')).toBe(PROJECT_MAPPING[1].forms[FORM_REF]);
     });
 
     it('should report the entry as failed when the server never answers', () => {
