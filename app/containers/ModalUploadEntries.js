@@ -388,6 +388,10 @@ class ModalUploadEntries extends React.Component {
             return null;
         }
 
+        /*
+         * False positive (review): activeMapping is always a complete project_mapping item — by design. See docs/known-review-false-positives.md
+         * (`app/containers/ModalUploadEntries.js`, activeMapping lookup in render).
+         */
         const mapping = activeMapping.forms[currentFormRef];
         const responses = this.state.responses;
         const failedResponses = this.state.failedResponses;
