@@ -1,5 +1,8 @@
 # Release Notes
 
+## 0.3.1
+- Map: the project mapping is now selected by map index
+- Upload: shortened the network error message
 ## 0.3.0
 - Bulk upload: a network failure now reports the entry as failed and carries on with the next one instead of hanging
 - Bulk upload: stopping the upload or closing the modal no longer submits the entries still waiting or shows stale results in the next run
